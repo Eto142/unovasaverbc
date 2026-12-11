@@ -25,10 +25,17 @@
                   </a>
                 </li>
 
-                <li class="{{ request()->routeIs('admin.wallet') ? 'active-page-link' : '' }}">
+                {{-- <li class="{{ request()->routeIs('admin.wallet') ? 'active-page-link' : '' }}">
                   <a href="{{route('admin.wallet')}}">
                     <i class="bi bi-wallet2"></i>
                     <span class="menu-text">Update Wallet</span>
+                  </a>
+                </li> --}}
+
+                <li class="{{ request()->routeIs('admin.wallets.*') ? 'active-page-link' : '' }}">
+                  <a href="{{route('admin.wallets.index')}}">
+                    <i class="bi bi-currency-bitcoin"></i>
+                    <span class="menu-text">Manage Wallets</span>
                   </a>
                 </li>
 

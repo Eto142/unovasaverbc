@@ -22,6 +22,7 @@ use App\Mail\nftUserEmail;
 use App\Mail\SendTokenEmail;
 use App\Models\Trade;
 use App\Models\Transaction;
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -163,15 +164,16 @@ class DashboardController extends Controller
     public function cryptoDeposit()
     {
         $data['credit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Credit') ->sum('transaction_amount');
-        $data['debit_transfers'] = Transaction::where('user_id', Auth::user()->id)->where('transaction_status', '1') ->where('transaction_type', 'Debit')  ->sum('transaction_amount');// Include only debit transactions->sum('transaction_amount');
+        $data['debit_transfers'] = Transaction::where('user_id', Auth::user()->id)->where('transaction_status', '1') ->where('transaction_type', 'Debit')  ->sum('transaction_amount');
         $data['user_deposits']= Deposit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_loans']= Loan::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_card']= Card::where('user_id',Auth::user()->id)->sum('amount');
         $data['user_credit']= Credit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_debit']= Debit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['balance'] = $data['user_deposits'] + $data['credit_transfers']+ $data['user_loans']- $data['debit_transfers']- $data['user_card'];
+        $data['admin'] = \App\Models\Admin::first();
+        $data['wallets'] = Wallet::where('is_active', true)->orderBy('wallet_name')->get();
         return view('dashboard.crypto_d',$data);
- 
     }
 
     public function bank()
@@ -344,7 +346,12 @@ for ($i = 0; $i < 16; $i++) {
     public function notification()
     {
         return view('dashboard.notification');
-    } 
+    }
+
+    public function ticket()
+    {
+        return view('dashboard.ticket');
+    }
     
     
     
@@ -392,10 +399,25 @@ for ($i = 0; $i < 16; $i++) {
     
     public function transactions()
     {
-        $data['transaction'] = Transaction::where('user_id', Auth::user()->id)
+        $data['transaction'] = Transaction::where('user_id', Auth::id())
                                         ->orderBy('created_at', 'desc')
                                         ->get();
-        return view('dashboard.transactions',$data);
+
+        $credit_transfers = Transaction::where('user_id', Auth::id())
+            ->where('transaction_status', '1')->where('transaction_type', 'Credit')
+            ->sum('transaction_amount');
+        $debit_transfers  = Transaction::where('user_id', Auth::id())
+            ->where('transaction_status', '1')->where('transaction_type', 'Debit')
+            ->sum('transaction_amount');
+        $user_deposits    = Deposit::where('user_id', Auth::id())->where('status', '1')->sum('amount');
+        $user_loans       = Loan::where('user_id', Auth::id())->where('status', '1')->sum('amount');
+        $user_card        = Card::where('user_id', Auth::id())->sum('amount');
+        $user_debit       = Debit::where('user_id', Auth::id())->where('status', '1')->sum('amount');
+
+        $data['balance']  = $user_deposits + $credit_transfers + $user_loans
+                            - $user_debit - $debit_transfers - $user_card;
+
+        return view('dashboard.transactions', $data);
     } 
 
     public function viewInvoice(Request $request, $tid)
@@ -481,14 +503,15 @@ for ($i = 0; $i < 16; $i++) {
 
     public function deposit()
     {
-        $data['credit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->sum('transaction_amount');
-        $data['debit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->sum('transaction_amount');
+        $data['credit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Credit')->sum('transaction_amount');
+        $data['debit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Debit')->sum('transaction_amount');
         $data['user_deposits']= Deposit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_loans']= Loan::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_card']= Card::where('user_id',Auth::user()->id)->sum('amount');
         $data['user_credit']= Credit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['user_debit']= Debit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
         $data['balance'] = $data['user_deposits'] + $data['credit_transfers']+ $data['user_loans']- $data['debit_transfers']- $data['user_card'];
+        $data['admin'] = \App\Models\Admin::first();
         return view('dashboard.deposit',$data);
     }
 
@@ -1492,34 +1515,39 @@ public function personalDetails(Request $request)
 
 
 
+    public function showGetDeposit()
+    {
+        $data['credit_transfers'] = Transaction::where('user_id', Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Credit')->sum('transaction_amount');
+        $data['debit_transfers']  = Transaction::where('user_id', Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Debit')->sum('transaction_amount');
+        $data['user_deposits']    = Deposit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_loans']       = Loan::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_card']        = Card::where('user_id', Auth::user()->id)->sum('amount');
+        $data['user_credit']      = Credit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_debit']       = Debit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['balance']          = $data['user_deposits'] + $data['credit_transfers'] + $data['user_loans'] - $data['debit_transfers'] - $data['user_card'];
+        return view('dashboard.get_deposit', $data);
+    }
+
     public function getDeposit(Request $request)
     {
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'item'   => 'required|string',
+        ]);
 
+        $data['credit_transfers'] = Transaction::where('user_id', Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Credit')->sum('transaction_amount');
+        $data['debit_transfers']  = Transaction::where('user_id', Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Debit')->sum('transaction_amount');
+        $data['user_deposits']    = Deposit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_loans']       = Loan::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_card']        = Card::where('user_id', Auth::user()->id)->sum('amount');
+        $data['user_credit']      = Credit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['user_debit']       = Debit::where('user_id', Auth::user()->id)->where('status','1')->sum('amount');
+        $data['balance']          = $data['user_deposits'] + $data['credit_transfers'] + $data['user_loans'] - $data['debit_transfers'] - $data['user_card'];
+        $data['amount']           = $request->input('amount');
+        $data['item']             = $request->input('item');
+        $data['payment']          = \App\Models\Admin::all();
 
-
-        // $transaction_pin = $request->input('transaction_pin');
-        // if ($transaction_pin != Auth::user()->account_pin) {
-        // return back()->with('error', ' Incorrect Transaction Pin number!');
-        // }
-        $data['credit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_status','1')->where('transaction_type', 'Credit') ->sum('transaction_amount');
-        $data['debit_transfers'] = Transaction::where('user_id', Auth::user()->id)->where('transaction_status', '1') ->where('transaction_type', 'Debit')  ->sum('transaction_amount');// Include only debit transactions->sum('transaction_amount');
-        // $data['debit_transfers']= Transaction::where('user_id',Auth::user()->id)->where('transaction_type','Debit')->sum('transaction_amount');
-        $data['user_deposits']= Deposit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
-        $data['user_loans']= Loan::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
-        $data['user_card']= Card::where('user_id',Auth::user()->id)->sum('amount');
-        $data['user_credit']= Credit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
-        $data['user_debit']= Debit::where('user_id',Auth::user()->id)->where('status','1')->sum('amount');
-        $data['balance'] = $data['user_deposits'] + $data['credit_transfers']+ $data['user_loans'] - $data['debit_transfers']- $data['user_card'];
-        // $data['btc_balance'] = $data['balance'] / $price;
-        $amount = $request->input('amount');
-        $data['amount'] = $amount;
-        // $data['btc_amount'] = $data['amount']  / $price;
-        // $data['eth_amount'] = $data['amount']  / $price2;
-        $item = $request->input('item');
-        $data['item'] = $item;
-        $data['payment'] = DB::table('users')->where('id', '4')->get();
-
-        if ($item == 'Bank') {
+        if ($data['item'] == 'Bank') {
             return view('dashboard.bank', $data);
         } else {
             return view('dashboard.payment', $data);
@@ -1586,40 +1614,51 @@ public function personalDetails(Request $request)
 
     public function makeCryptoDeposit(Request $request)
     {
-        // $transaction_pin = $request->input('transaction_pin');
-        // if ($transaction_pin != Auth::user()->account_pin) {
-        // return back()->with('error', ' Incorrect Transaction Pin number!');
-        // }  
-        
+        $request->validate([
+            'amount'          => 'required|numeric|min:1',
+            'email'           => 'required|email',
+            'transaction_pin' => 'required|digits:4',
+            'deposit_type'    => 'required|string',
+            'front_cheque'    => 'nullable|file|mimes:jpeg,png,jpg,gif,pdf|max:5120',
+        ]);
 
-        $ref = rand(76503737, 12344994);   
+        // Verify transaction pin
+        if ($request->input('transaction_pin') != Auth::user()->account_pin) {
+            return back()->with('error', 'Incorrect Transaction Pin number!');
+        }
+
+        $ref = rand(76503737, 999999999);
+
         $deposit = new Deposit;
         $deposit->transaction_id = $ref;
-        $deposit->user_id = Auth::user()->id;
-        $deposit->amount = $request['amount'];
-        $deposit->deposit_type = $request['deposit_type'];
-        $deposit->email = $request['email'];
-        $deposit->status = 0;
+        $deposit->user_id        = Auth::user()->id;
+        $deposit->amount         = $request->input('amount');
+        $deposit->deposit_type   = $request->input('deposit_type');
+        $deposit->email          = $request->input('email');
+        $deposit->status         = 0;
 
-    
+        // Save payment proof
+        if ($request->hasFile('front_cheque')) {
+            $file     = $request->file('front_cheque');
+            $filename = 'crypto_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/cheque'), $filename);
+            $deposit->front_cheque = $filename;
+        }
+
         $deposit->save();
-    
+
         $transaction = new Transaction;
-        $transaction->user_id = Auth::user()->id;
-        $transaction->transaction_id = $ref;
-        $transaction->transaction_ref = "LN".$ref;
-        $transaction->transaction_type = " Credit";
-        $transaction->transaction = "Deposit";
-        $transaction->transaction_amount =  $request['amount'];
-        $transaction->transaction_description = "Crypto Deposit of ".$request['amount'];
-        $transaction->transaction_status = 0;
+        $transaction->user_id                  = Auth::user()->id;
+        $transaction->transaction_id           = $ref;
+        $transaction->transaction_ref          = "LN" . $ref;
+        $transaction->transaction_type         = "Credit";
+        $transaction->transaction              = "Deposit";
+        $transaction->transaction_amount       = $request->input('amount');
+        $transaction->transaction_description  = $request->input('deposit_type') . " Crypto Deposit of " . $request->input('amount');
+        $transaction->transaction_status       = 0;
         $transaction->save();
-        
-        
-        
-        
-        
-        return back()->with('status', ' Crypto Deposit detected, please wait for approval by the administrator') ;
+
+        return back()->with('status', 'Payment proof submitted! Your deposit will be approved by the administrator shortly.');
     }
 
 
@@ -1698,8 +1737,8 @@ public function personalDetails(Request $request)
         'license' => 'nullable|image|mimes:jpeg,png,jpg,pdf|max:2048',
     ]);
 
-    // Verify transaction pin
-    if ($request->input('transaction_pin') !== Auth::user()->account_pin) {
+    // Verify transaction pin (loose comparison handles int/string mismatch from DB)
+    if ($request->input('transaction_pin') != Auth::user()->account_pin) {
         return back()->with('error', 'Incorrect Transaction Pin number!');
     }
 

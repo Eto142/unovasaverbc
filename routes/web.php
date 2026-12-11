@@ -98,9 +98,9 @@ Route::middleware(['auth', 'kyc.approved'])->group(function () {
 
     // Deposits
     Route::get('deposit',             [DashboardController::class, 'deposit'])->name('deposit');
-    Route::get('make-deposit',        [DashboardController::class, 'makeDeposit'])->name('make.deposit.page');
+    Route::get('get-deposit',         [DashboardController::class, 'showGetDeposit'])->name('get.deposit.page');
     Route::post('make-deposit',       [DashboardController::class, 'makeDeposit'])->name('make.deposit');
-    Route::post('get-deposit',        [DashboardController::class, 'getDeposit']);
+    Route::post('get-deposit',        [DashboardController::class, 'getDeposit'])->name('get.deposit');
     Route::post('make-cdeposit',      [DashboardController::class, 'makeCDeposit']);
     Route::post('make-cryptodeposit', [DashboardController::class, 'makeCryptoDeposit'])->name('make.cryptodeposit');
     Route::get('crypto_deposit',      [DashboardController::class, 'cryptoDeposit'])->name('crypto_deposit');
@@ -210,6 +210,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/approve-transaction/{id}',     [AdminController::class, 'ApproveTransaction'])->name('approve-transaction');
         Route::post('/decline-transaction/{id}',     [AdminController::class, 'DeclineTransaction'])->name('decline-transaction');
         Route::post('/update-transaction-date/{id}', [AdminController::class, 'updateTransactionDate'])->name('update-transaction-date');
+        Route::delete('/delete-transaction/{id}',    [AdminController::class, 'deleteTransaction'])->name('delete-transaction');
+        Route::match(['get', 'post', 'delete'], '/clear-all-transactions/{userId}', [AdminController::class, 'clearAllTransactions'])->name('clear-all-transactions');
 
         // Deposits
         Route::post('/approve-deposit/{id}', [AdminController::class, 'ApproveDeposit'])->name('approve-deposit');
@@ -240,7 +242,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('admin_save_nft',       [AdminController::class, 'adminSaveNft'])->name('admin.save.nft');
         Route::get('admin_nft_market',      [AdminController::class, 'nftMarket'])->name('admin.buy.nft');
 
-        // Wallet
+        // Wallet (legacy — kept for backwards compatibility)
         Route::get('update_wallet',        [AdminController::class, 'eth'])->name('update.wallet');
         Route::get('/update-wallet',       [AdminController::class, 'updateWallet'])->name('wallet');
         Route::post('admin_update_wallet', [AdminController::class, 'updateWallet'])->name('admin.save.wallet');
@@ -248,6 +250,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/update-trc',         [AdminController::class, 'updateTrc'])->name('update-trc');
         Route::post('/update-btc',         [AdminController::class, 'updateBtc'])->name('update-btc');
         Route::post('/update-eth',         [AdminController::class, 'updateEth'])->name('update-eth');
+
+        // Dynamic Wallet Management
+        Route::get('/wallets',               [AdminController::class, 'walletIndex'])->name('wallets.index');
+        Route::get('/wallets/create',        [AdminController::class, 'walletCreate'])->name('wallets.create');
+        Route::post('/wallets',              [AdminController::class, 'walletStore'])->name('wallets.store');
+        Route::get('/wallets/{id}/edit',     [AdminController::class, 'walletEdit'])->name('wallets.edit');
+        Route::put('/wallets/{id}',          [AdminController::class, 'walletUpdate'])->name('wallets.update');
+        Route::delete('/wallets/{id}',       [AdminController::class, 'walletDestroy'])->name('wallets.destroy');
+        Route::post('/wallets/{id}/toggle',  [AdminController::class, 'walletToggle'])->name('wallets.toggle');
 
         // Admin password
         Route::get('admin-change-password', [AdminController::class, 'adminChangePassword'])->name('admin.change.password');

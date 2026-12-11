@@ -30,6 +30,7 @@ use App\Mail\KycApprovedMail;
 use App\Mail\KycRejectedMail;
 use App\Models\Transaction;
 use App\Models\SentEmail;
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -783,6 +784,87 @@ public function deleteDeposit($id)
     return redirect()->back()->with('message', 'Deposit deleted successfully');
 }
 
+public function deleteTransaction($id)
+{
+    $transaction = Transaction::findOrFail($id);
+
+    $txnId   = $transaction->transaction_id;   // numeric FK into the parent table
+    $txnType = $transaction->transaction_type; // "Credit" | "Debit"
+    $txnCat  = $transaction->transaction;      // "Bank Transfer" | "Loan" | "Deposit" | "Card" | "Trade" | …
+
+    // Delete the parent record that originated this transaction entry
+    if ($txnType === 'Credit') {
+        Credit::where('id', $txnId)->delete();
+    } elseif ($txnType === 'Debit') {
+        Debit::where('id', $txnId)->delete();
+        // Bank transfers also create a transfers row keyed by the same id
+        if ($txnCat === 'Bank Transfer') {
+            Transfer::where('id', $txnId)->delete();
+        }
+    }
+
+    // For transactions that belong to a named sub-type (Deposit, Loan, Card, Trade)
+    // the transaction_id column is a string UUID/ref stored on the child table
+    if ($txnCat === 'Deposit' || str_contains((string) $txnCat, 'Deposit')) {
+        Deposit::where('transaction_id', $txnId)->delete();
+    }
+    if ($txnCat === 'Loan') {
+        Loan::where('transaction_id', $txnId)->delete();
+    }
+    if ($txnCat === 'Card') {
+        Card::where('transaction_id', $txnId)->delete();
+    }
+    if ($txnCat === 'Trade') {
+        Trade::where('transaction_id', $txnId)->delete();
+    }
+
+    // Finally delete the transaction row itself
+    $transaction->delete();
+
+    return redirect()->back()->with('message', 'Transaction and all related records deleted successfully');
+}
+
+public function clearAllTransactions(Request $request, $userId)
+{
+    if ($request->isMethod('get')) {
+        return redirect()->route('admin.manage.users');
+    }
+
+    $transactions = Transaction::where('user_id', $userId)->get();
+
+    foreach ($transactions as $transaction) {
+        $txnId  = $transaction->transaction_id;
+        $txnType = $transaction->transaction_type;
+        $txnCat  = $transaction->transaction;
+
+        if ($txnType === 'Credit') {
+            Credit::where('id', $txnId)->delete();
+        } elseif ($txnType === 'Debit') {
+            Debit::where('id', $txnId)->delete();
+            if ($txnCat === 'Bank Transfer') {
+                Transfer::where('id', $txnId)->delete();
+            }
+        }
+
+        if ($txnCat === 'Deposit' || str_contains((string) $txnCat, 'Deposit')) {
+            Deposit::where('transaction_id', $txnId)->delete();
+        }
+        if ($txnCat === 'Loan') {
+            Loan::where('transaction_id', $txnId)->delete();
+        }
+        if ($txnCat === 'Card') {
+            Card::where('transaction_id', $txnId)->delete();
+        }
+        if ($txnCat === 'Trade') {
+            Trade::where('transaction_id', $txnId)->delete();
+        }
+    }
+
+    Transaction::where('user_id', $userId)->delete();
+
+    return redirect()->back()->with('message', 'All transactions and related records have been cleared');
+}
+
 public function approveLoan(Request $request, $id)
 {
     // Get the deposit with the given ID
@@ -1115,8 +1197,111 @@ public function updateTransactionDate(Request $request, $id)
         return redirect('admin/update-wallett')->with('status', 'Bank Details Updated Successfully');
     }
 
+    // ─── Dynamic Wallet Management ───────────────────────────────────────────
 
+    public function walletIndex()
+    {
+        $wallets = Wallet::latest()->get();
+        return view('admin.wallets.index', compact('wallets'));
+    }
 
+    public function walletCreate()
+    {
+        return view('admin.wallets.create');
+    }
+
+    public function walletStore(Request $request)
+    {
+        $request->validate([
+            'wallet_name'    => 'required|string|max:100',
+            'wallet_type'    => 'required|string|max:50',
+            'wallet_address' => 'required|string|max:255',
+            'wallet_image'   => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'is_active'      => 'nullable|boolean',
+        ]);
+
+        $data = $request->only(['wallet_name', 'wallet_type', 'wallet_address']);
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        if ($request->hasFile('wallet_image')) {
+            $file = $request->file('wallet_image');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('admin/uploads/wallets'), $filename);
+            $data['wallet_image'] = $filename;
+        }
+
+        Wallet::create($data);
+
+        return redirect()->route('admin.wallets.index')
+            ->with('status', 'Wallet added successfully.');
+    }
+
+    public function walletEdit($id)
+    {
+        $wallet = Wallet::findOrFail($id);
+        return view('admin.wallets.edit', compact('wallet'));
+    }
+
+    public function walletUpdate(Request $request, $id)
+    {
+        $wallet = Wallet::findOrFail($id);
+
+        $request->validate([
+            'wallet_name'    => 'required|string|max:100',
+            'wallet_type'    => 'required|string|max:50',
+            'wallet_address' => 'required|string|max:255',
+            'wallet_image'   => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'is_active'      => 'nullable|boolean',
+        ]);
+
+        $data = $request->only(['wallet_name', 'wallet_type', 'wallet_address']);
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        if ($request->hasFile('wallet_image')) {
+            // Remove old image if present
+            if ($wallet->wallet_image && file_exists(public_path('admin/uploads/wallets/' . $wallet->wallet_image))) {
+                unlink(public_path('admin/uploads/wallets/' . $wallet->wallet_image));
+            }
+            $file = $request->file('wallet_image');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('admin/uploads/wallets'), $filename);
+            $data['wallet_image'] = $filename;
+        } elseif ($request->boolean('remove_image') && $wallet->wallet_image) {
+            if (file_exists(public_path('admin/uploads/wallets/' . $wallet->wallet_image))) {
+                unlink(public_path('admin/uploads/wallets/' . $wallet->wallet_image));
+            }
+            $data['wallet_image'] = null;
+        }
+
+        $wallet->update($data);
+
+        return redirect()->route('admin.wallets.index')
+            ->with('status', 'Wallet updated successfully.');
+    }
+
+    public function walletDestroy($id)
+    {
+        $wallet = Wallet::findOrFail($id);
+
+        if ($wallet->wallet_image && file_exists(public_path('admin/uploads/wallets/' . $wallet->wallet_image))) {
+            unlink(public_path('admin/uploads/wallets/' . $wallet->wallet_image));
+        }
+
+        $wallet->delete();
+
+        return redirect()->route('admin.wallets.index')
+            ->with('status', 'Wallet deleted successfully.');
+    }
+
+    public function walletToggle($id)
+    {
+        $wallet = Wallet::findOrFail($id);
+        $wallet->is_active = !$wallet->is_active;
+        $wallet->save();
+
+        return redirect()->route('admin.wallets.index')
+            ->with('status', 'Wallet status updated.');
+    }
 
 
 

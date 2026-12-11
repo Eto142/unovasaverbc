@@ -108,14 +108,15 @@
     <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 @endif
-<div class="d-flex justify-content-around text-center">
+<!-- Row 1 -->
+<div class="d-flex justify-content-around text-center mb-3">
   <a href="{{route('cryptopage')}}" class="text-decoration-none text-dark">
     <div>
       <div class="shortcut-icon bg-shortcut-1"><i class="bi bi-currency-bitcoin"></i></div>
       <small>Crypto</small>
     </div>
   </a>
-    <a href="{{route('deposit')}}" class="text-decoration-none text-dark">
+  <a href="{{route('deposit')}}" class="text-decoration-none text-dark">
     <div>
       <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-bank2"></i></div>
       <small>Deposit</small>
@@ -127,7 +128,7 @@
       <small>Loan</small>
     </div>
   </a>
-    <a href="{{route('paybills')}}" class="text-decoration-none text-dark">
+  <a href="{{route('paybills')}}" class="text-decoration-none text-dark">
     <div>
       <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-cash-stack"></i></div>
       <small>Pay Bill</small>
@@ -143,6 +144,46 @@
     <div>
       <div class="shortcut-icon bg-shortcut-2"><i class="bi bi-file-earmark-text"></i></div>
       <small>Statement</small>
+    </div>
+  </a>
+</div>
+
+<!-- Row 2 -->
+<div class="d-flex justify-content-around text-center">
+  <a href="{{route('skrill')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-1"><i class="bi bi-wallet2"></i></div>
+      <small>Skrill</small>
+    </div>
+  </a>
+  <a href="{{route('card')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-credit-card-2-front"></i></div>
+      <small>Card</small>
+    </div>
+  </a>
+  <a href="{{route('bank')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-arrow-left-right"></i></div>
+      <small>Transfer</small>
+    </div>
+  </a>
+  <a href="{{route('cfx')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-2"><i class="bi bi-currency-exchange"></i></div>
+      <small>FX</small>
+    </div>
+  </a>
+  <a href="{{route('notification')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-4"><i class="bi bi-bell"></i></div>
+      <small>Alerts</small>
+    </div>
+  </a>
+  <a href="{{route('ticket')}}" class="text-decoration-none text-dark">
+    <div>
+      <div class="shortcut-icon bg-shortcut-2"><i class="bi bi-headset"></i></div>
+      <small>Support</small>
     </div>
   </a>
 </div>
