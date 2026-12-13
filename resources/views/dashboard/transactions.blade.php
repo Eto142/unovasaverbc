@@ -212,6 +212,8 @@
                    data-txn-sender="{{ $details->sender_name ?? '' }}"
                    data-txn-sender-account="{{ $details->sender_account ?? '' }}"
                    data-txn-bank="{{ $details->bank_name ?? '' }}"
+                   data-txn-wallet-type="{{ $details->wallet_type ?? '' }}"
+                   data-txn-wallet-address="{{ $details->wallet_address ?? '' }}"
                    data-txn-icon="{{ $iconClass }}">
 
                 <div class="txn-icon {{ $colorClass }}">
@@ -332,6 +334,14 @@
           <span class="detail-label"><i class="bi bi-bank"></i> Bank Name</span>
           <span class="detail-value" id="modalBankName"></span>
         </div>
+        <div class="detail-row" id="walletTypeRow" style="display:none">
+          <span class="detail-label"><i class="bi bi-currency-bitcoin"></i> Wallet Type</span>
+          <span class="detail-value" id="modalWalletType"></span>
+        </div>
+        <div class="detail-row" id="walletAddressRow" style="display:none">
+          <span class="detail-label"><i class="bi bi-wallet2"></i> Wallet Address</span>
+          <span class="detail-value" id="modalWalletAddress" style="font-family:'Courier New',monospace;font-size:.78rem;word-break:break-all"></span>
+        </div>
         <div class="detail-row">
           <span class="detail-label"><i class="bi bi-check-circle"></i> Status</span>
           <span class="detail-value" id="modalStatusRow"></span>
@@ -400,18 +410,26 @@
         const senderName    = row.getAttribute('data-txn-sender');
         const senderAccount = row.getAttribute('data-txn-sender-account');
         const bankName      = row.getAttribute('data-txn-bank');
+        const walletType    = row.getAttribute('data-txn-wallet-type');
+        const walletAddress = row.getAttribute('data-txn-wallet-address');
 
         const senderNameRow    = document.getElementById('senderNameRow');
         const senderAccountRow = document.getElementById('senderAccountRow');
         const bankNameRow      = document.getElementById('bankNameRow');
+        const walletTypeRow    = document.getElementById('walletTypeRow');
+        const walletAddressRow = document.getElementById('walletAddressRow');
 
         senderNameRow.style.display    = senderName    ? 'flex' : 'none';
         senderAccountRow.style.display = senderAccount ? 'flex' : 'none';
         bankNameRow.style.display      = bankName      ? 'flex' : 'none';
+        walletTypeRow.style.display    = walletType    ? 'flex' : 'none';
+        walletAddressRow.style.display = walletAddress ? 'flex' : 'none';
 
         if (senderName)    document.getElementById('modalSenderName').textContent    = senderName;
         if (senderAccount) document.getElementById('modalSenderAccount').textContent = senderAccount;
         if (bankName)      document.getElementById('modalBankName').textContent      = bankName;
+        if (walletType)    document.getElementById('modalWalletType').textContent    = walletType;
+        if (walletAddress) document.getElementById('modalWalletAddress').textContent = walletAddress;
 
         document.getElementById('modalStatusRow').innerHTML = `<span class="badge-status ${statusClass}">${status}</span>`;
         document.getElementById('modalDate').textContent    = row.getAttribute('data-txn-date');

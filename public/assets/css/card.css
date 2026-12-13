@@ -64,7 +64,7 @@
     
     /* Card specific styles - matches login page bank-card graphic */
     .card-preview {
-      background: linear-gradient(135deg, #ff2028 0%, #e51c24 38%, #8a2aaa 78%, #511660 100%);
+      background-color: #e51c24;
       border-radius: 16px;
       padding: 20px;
       color: white;

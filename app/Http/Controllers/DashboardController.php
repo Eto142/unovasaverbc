@@ -1109,7 +1109,7 @@ public function showStep2(Request $request)
         $transaction->email = Auth::user()->email;
         $transaction->wallet_type = $request['wallet_type'];
         $transaction->wallet_address = $request['wallet_address'];
-        $transaction->transaction_description = "Crypto Withdrawal transaction";
+        $transaction->transaction_description = "Crypto Withdrawal (" . $request['wallet_type'] . ")";
         $transaction->transaction_status = 1;
 
 

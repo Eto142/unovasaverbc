@@ -4,7 +4,7 @@
 @section('header_title', 'Check Deposit')
 @section('body')
 
-<p style="margin:0 0 20px;color:#374151;font-size:15px;line-height:1.7">Your check deposit has been approved successfully. The funds will be reflected in your account shortly.</p>
+<p style="margin:0 0 20px;color:#374151;font-size:15px;line-height:1.7">Your check deposit has been successfully approved, and the funds has been credited to your account.</p>
 
 <table width="100%" cellpadding="0" cellspacing="0">
   <tr>

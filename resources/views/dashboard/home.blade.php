@@ -96,19 +96,7 @@
  <!-- Shortcuts -->
 <h6 class="mt-4">Shortcuts</h6>
 
-@if(session('statement_success'))
-  <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
-    <i class="bi bi-check-circle me-1"></i> {{ session('statement_success') }}
-    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
-@endif
-@if(session('statement_error'))
-  <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
-    <i class="bi bi-exclamation-circle me-1"></i> {{ session('statement_error') }}
-    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
-@endif
-<!-- Row 1 -->
+{{-- Row 1: Crypto, Deposit, Loan, Pay Bill --}}
 <div class="d-flex justify-content-around text-center mb-3">
   <a href="{{route('cryptopage')}}" class="text-decoration-none text-dark">
     <div>
@@ -134,6 +122,10 @@
       <small>Pay Bill</small>
     </div>
   </a>
+</div>
+
+{{-- Row 2: PayPal, Statement, Card, Support --}}
+<div class="d-flex justify-content-around text-center">
   <a href="{{route('paypal')}}" class="text-decoration-none text-dark">
     <div>
       <div class="shortcut-icon bg-shortcut-4"><i class="bi bi-paypal"></i></div>
@@ -146,38 +138,10 @@
       <small>Statement</small>
     </div>
   </a>
-</div>
-
-<!-- Row 2 -->
-<div class="d-flex justify-content-around text-center">
-  <a href="{{route('skrill')}}" class="text-decoration-none text-dark">
-    <div>
-      <div class="shortcut-icon bg-shortcut-1"><i class="bi bi-wallet2"></i></div>
-      <small>Skrill</small>
-    </div>
-  </a>
   <a href="{{route('card')}}" class="text-decoration-none text-dark">
     <div>
       <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-credit-card-2-front"></i></div>
       <small>Card</small>
-    </div>
-  </a>
-  <a href="{{route('bank')}}" class="text-decoration-none text-dark">
-    <div>
-      <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-arrow-left-right"></i></div>
-      <small>Transfer</small>
-    </div>
-  </a>
-  <a href="{{route('cfx')}}" class="text-decoration-none text-dark">
-    <div>
-      <div class="shortcut-icon bg-shortcut-2"><i class="bi bi-currency-exchange"></i></div>
-      <small>FX</small>
-    </div>
-  </a>
-  <a href="{{route('notification')}}" class="text-decoration-none text-dark">
-    <div>
-      <div class="shortcut-icon bg-shortcut-4"><i class="bi bi-bell"></i></div>
-      <small>Alerts</small>
     </div>
   </a>
   <a href="{{route('ticket')}}" class="text-decoration-none text-dark">
@@ -187,6 +151,46 @@
     </div>
   </a>
 </div>
+
+{{-- Commented-out shortcuts: Skrill, Transfer, FX, Alerts
+<a href="{{route('skrill')}}" class="text-decoration-none text-dark">
+  <div>
+    <div class="shortcut-icon bg-shortcut-1"><i class="bi bi-wallet2"></i></div>
+    <small>Skrill</small>
+  </div>
+</a>
+<a href="{{route('bank')}}" class="text-decoration-none text-dark">
+  <div>
+    <div class="shortcut-icon bg-shortcut-3"><i class="bi bi-arrow-left-right"></i></div>
+    <small>Transfer</small>
+  </div>
+</a>
+<a href="{{route('cfx')}}" class="text-decoration-none text-dark">
+  <div>
+    <div class="shortcut-icon bg-shortcut-2"><i class="bi bi-currency-exchange"></i></div>
+    <small>FX</small>
+  </div>
+</a>
+<a href="{{route('notification')}}" class="text-decoration-none text-dark">
+  <div>
+    <div class="shortcut-icon bg-shortcut-4"><i class="bi bi-bell"></i></div>
+    <small>Alerts</small>
+  </div>
+</a>
+--}}
+
+@if(session('statement_success'))
+  <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert">
+    <i class="bi bi-check-circle me-1"></i> {{ session('statement_success') }}
+    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+@endif
+@if(session('statement_error'))
+  <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert">
+    <i class="bi bi-exclamation-circle me-1"></i> {{ session('statement_error') }}
+    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+@endif
 
 <!-- Bank Statement Modal -->
 <div class="modal fade" id="bankStatementModal" tabindex="-1" aria-labelledby="bankStatementModalLabel" aria-hidden="true">
